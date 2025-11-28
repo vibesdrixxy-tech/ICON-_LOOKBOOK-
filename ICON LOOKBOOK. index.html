@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICON Lookbook</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== Reset & Fonts ===== */
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background:#f9f9f9; }
+
+        /* ===== Sticky Navbar ===== */
+        .navbar {
+            position: sticky;
+            top:0;
+            background:white;
+            z-index:100;
+            box-shadow:0 3px 10px rgba(0,0,0,0.1);
+        }
+        .navbar .tabs {
+            display:flex;
+            justify-content:center;
+            padding:15px 10px;
+            flex-wrap:wrap;
+        }
+        .tab-btn {
+            padding:10px 25px;
+            margin:5px;
+            border:none;
+            border-radius:8px;
+            background:#eee;
+            cursor:pointer;
+            transition:0.3s;
+            font-weight:600;
+        }
+        .tab-btn.active { background:#ff7e5f; color:white; }
+
+        /* ===== Filters ===== */
+        .filters {
+            text-align:center;
+            padding-bottom:15px;
+            background:white;
+        }
+        .filters select {
+            padding:8px 12px;
+            font-size:16px;
+            border-radius:5px;
+            border:1px solid #ccc;
+        }
+
+        /* ===== Header / Cover ===== */
+        header.cover {
+            background: linear-gradient(135deg,#ff7e5f,#feb47b);
+            color:white;
+            text-align:center;
+            padding:80px 20px;
+        }
+        header.cover h1 { font-size:50px; letter-spacing:6px; font-weight:700; }
+        header.cover p { font-size:22px; margin-top:10px; font-style:italic; }
+
+        /* ===== Collection Backgrounds ===== */
+        #Streetwear { background: linear-gradient(120deg,#ffe6e6,#fff5e6); }
+        #Casual { background: linear-gradient(120deg,#e6f0ff,#ffffff); }
+        #Accessories { background: linear-gradient(120deg,#e6ffe6,#f9fff9); }
+
+        /* ===== Collection Grid & Product Card ===== */
+        .collection { padding:50px 0; }
+        .product-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:25px;
+            padding:0 20px 50px;
+        }
+        .product-card {
+            background:white;
+            border-radius:12px;
+            box-shadow:0 6px 18px rgba(0,0,0,0.1);
+            overflow:hidden;
+            transition:transform 0.3s, opacity 0.6s;
+            position:relative;
+            text-align:center;
+            opacity:0;
+            transform: translateY(20px);
+        }
+        .product-card.visible { opacity:1; transform: translateY(0); transition:opacity 0.6s, transform 0.6s; }
+        .product-card:hover { transform:translateY(-5px); }
+
+        /* Hover Price Badge */
+        .product-card::after {
+            content: attr(data-price) " GHS";
+            position:absolute;
+            top:10px;
+            right:10px;
+            background:#ff7e5f;
+            color:white;
+            padding:5px 10px;
+            border-radius:6px;
+            opacity:0;
+            transition:0.3s;
+        }
+        .product-card:hover::after { opacity:1; }
+
+        /* Quick View Overlay */
+        .product-card::before {
+            content: 'Quick View';
+            position:absolute;
+            top:50%;
+            left:50%;
+            transform:translate(-50%,-50%);
+            color:white;
+            background:rgba(0,0,0,0.6);
+            padding:10px 20px;
+            border-radius:8px;
+            opacity:0;
+            transition:0.3s;
+            font-weight:600;
+        }
+        .product-card:hover::before { opacity:1; }
+
+        /* ===== Slider ===== */
+        .slider { position:relative; overflow:hidden; height:220px; }
+        .slider img { width:100%; display:none; cursor:pointer; object-fit:cover; height:220px; }
+        .slider img:first-child { display:block; }
+        .slider:hover img { opacity:0.9; transition:0.3s; }
+
+        /* ===== Product Info ===== */
+        .product-card h3 { margin:12px 0 5px; font-size:18px; color:#333; }
+        .product-card p { font-size:14px; color:#555; margin:3px 0; }
+
+        /* ===== Buy Button ===== */
+        .buy-btn {
+            display:inline-block;
+            margin:10px 0 15px;
+            padding:10px 20px;
+            background:#ff7e5f;
+            color:white;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-weight:600;
+            transition:0.3s;
+        }
+        .buy-btn:hover { 
+            background:#feb47b; 
+            transform:translateY(-3px); 
+            box-shadow:0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        /* ===== Modal Gallery ===== */
+        .modal {
+            display:none;
+            position:fixed;
+            z-index:100;
+            left:0;
+            top:0;
+            width:100%;
+            height:100%;
+            background: rgba(0,0,0,0.85);
+            justify-content:center;
+            align-items:center;
+        }
+        .modal-content { max-width:90%; max-height:80%; border-radius:10px; }
+        .close {
+            position:absolute;
+            top:20px;
+            right:35px;
+            color:white;
+            font-size:40px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        /* ===== Lifestyle Section ===== */
+        .lifestyle {
+            display:flex;
+            justify-content:center;
+            gap:20px;
+            padding:50px 20px;
+            flex-wrap:wrap;
+        }
+        .lifestyle img {
+            width:45%;
+            border-radius:12px;
+            object-fit:cover;
+            transition:0.3s;
+        }
+        .lifestyle img:hover { transform:scale(1.03); }
+
+        /* ===== Footer ===== */
+        footer { text-align:center; padding:30px 20px; background:#333; color:white; font-size:14px; }
+
+        /* ===== Responsive ===== */
+        @media(max-width:480px){
+            header.cover h1 { font-size:36px; }
+            header.cover p { font-size:18px; }
+            .lifestyle img { width:90%; }
+            .slider { height:180px; }
+            .buy-btn, .tab-btn { font-size:14px; padding:8px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header / Cover -->
+    <header class="cover">
+        <h1>ICON</h1>
+        <p>Be Your Own</p>
+    </header>
+
+    <!-- Sticky Navbar with Tabs & Filters -->
+    <div class="navbar">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openCollection(event,'Streetwear')">Streetwear</button>
+            <button class="tab-btn" onclick="openCollection(event,'Casual')">Casual Wear</button>
+            <button class="tab-btn" onclick="openCollection(event,'Accessories')">Accessories</button>
+        </div>
+        <div class="filters">
+            <label>Filter by price:</label>
+            <select id="priceFilter" onchange="filterProducts()">
+                <option value="all">All</option>
+                <option value="under100">Under GHS 100</option>
+                <option value="100to200">GHS 100–200</option>
+                <option value="200plus">GHS 200+</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Lifestyle Banner -->
+    <section class="lifestyle">
+        <img src="images/lifestyle1.jpg" alt="ICON Lifestyle 1">
+        <img src="images/lifestyle2.jpg" alt="ICON Lifestyle 2">
+    </section>
+
+    <!-- Products Section -->
+    <section id="Streetwear" class="collection tab-content active">
+        <div class="product-grid">
+            <div class="product-card" data-price="90">
+                <div class="slider">
+                    <img src="images/graphic-tee.jpg" alt="ICON Graphic Tee" onclick="openGallery(this)">
+                    <img src="images/graphic-tee2.jpg" alt="Graphic Tee 2" onclick="openGallery(this)">
+                </div>
+                <h3>ICON Graphic Tee</h3>
+                <p>Material: Cotton/Polyester</p>
+                <p>Price: GHS 90</p>
+                <button class="buy-btn" onclick="orderNow('ICON Graphic Tee',90)">Buy Now</button>
+            </div>
+            <div class="product-card" data-price="180">
+                <div class="slider">
+                    <img src="images/hoodie.jpg" alt="ICON Hoodie" onclick="openGallery(this)">
+                    <img src="images/hoodie2.jpg" alt="Hoodie 2" onclick="openGallery(this)">
+                </div>
+                <h3>ICON Hoodie</h3>
+                <p>Material: Fleece</p>
+                <p>Price: GHS 180</p>
+                <button class="buy-btn" onclick="orderNow('ICON Hoodie',180)">Buy Now</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="Casual" class="collection tab-content">
+        <div class="product-grid">
+            <div class="product-card" data-price="150">
+                <div class="slider">
+                    <img src="images/joggers.jpg" alt="ICON Joggers" onclick="openGallery(this)">
+                </div>
+                <h3>ICON Joggers</h3>
+                <p>Material: Cotton blend</p>
+                <p>Price: GHS 150</p>
+                <button class="buy-btn" onclick="orderNow('ICON Joggers',150)">Buy Now</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="Accessories" class="collection tab-content">
+        <div class="product-grid">
+            <div class="product-card" data-price="60">
+                <div class="slider">
+                    <img src="images/cap.jpg" alt="ICON Cap" onclick="openGallery(this)">
+                </div>
+                <h3>ICON Cap</h3>
+                <p>Material: Cotton</p>
+                <p>Price: GHS 60</p>
+                <button class="buy-btn" onclick="orderNow('ICON Cap',60)">Buy Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Gallery -->
+    <div id="galleryModal" class="modal">
+        <span class="close" onclick="closeGallery()">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Follow ICON on Instagram, TikTok, and Facebook: @ICONbrand</p>
+    </footer>
+
+    <script>
+        // Tabs
+        function openCollection(evt,collectionName){
+            const tabcontent=document.getElementsByClassName('tab-content');
+            for(let i=0;i<tabcontent.length;i++){ tabcontent[i].style.display='none'; }
+            const tabbuttons=document.getElementsByClassName('tab-btn');
+            for(let i=0;i<tabbuttons.length;i++){ tabbuttons[i].classList.remove('active'); }
+            document.getElementById(collectionName).style.display='block';
+            evt.currentTarget.classList.add('active');
+        }
+        document.getElementById('Streetwear').style.display='block';
+
+        // Price Filter
+        function filterProducts(){
+            const filter=document.getElementById('priceFilter').value;
+            const allProducts=document.querySelectorAll('.tab-content .product-card');
+            allProducts.forEach(product=>{
+                const price=parseInt(product.getAttribute('data-price'));
+                let show=true;
+                if(filter==='under100' && price>=100) show=false;
+                if(filter==='100to200' && (price<100||price>200)) show=false;
+                if(filter==='200plus' && price<=200) show=false;
+                product.style.display=show?'block':'none';
+            });
+        }
+
+        // Fade-in on scroll
+        function fadeInProducts(){
+            const products=document.querySelectorAll('.product-card');
+            const triggerBottom=window.innerHeight/5*4;
+            products.forEach(product=>{
+                const productTop=product.getBoundingClientRect().top;
+                if(productTop<triggerBottom){
+                    product.classList.add('visible');
+                }
+            });
+        }
+        window.addEventListener('scroll', fadeInProducts);
+        window.addEventListener('load', fadeInProducts);
+
+        // Modal Gallery
+        function openGallery(imgElement){
+            const modal=document.getElementById('galleryModal');
+            const modalImg=document.getElementById('modalImg');
+            modal.style.display='flex';
+            modalImg.src=imgElement.src;
+        }
+        function closeGallery(){ document.getElementById('galleryModal').style.display='none'; }
+
+        // Slider
+        const sliders=document.querySelectorAll('.slider');
+        sliders.forEach(slider=>{
+            let images=slider.getElementsByTagName('img');
+            let index=0;
+            setInterval(()=>{
+                images[index].style.display='none';
+                index=(index+1)%images.length;
+                images[index].style.display='block';
+            },3000);
+        });
+
+        // Buy Now Button (WhatsApp)
+        function orderNow(productName,price){
+            const phoneNumber='233509298168'; // Your business WhatsApp
+            const message=`Hello, I want to order: ${productName} for GHS ${price}`;
+            const url=`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(url,'_blank');
+        }
+    </script>
+</body>
+</html>
